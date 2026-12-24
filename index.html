@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Реестр оплат</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23f46a4a'/><path d='M9 5h14v22l-3.5-2.5L16 27l-3.5-2.5L9 27z' fill='white'/><path d='M12.5 14.5l2.7 2.7 4.8-5.4' fill='none' stroke='%230f3a44' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<style>
+html,body{height:100%;margin:0;overflow:hidden;font:16px/1.5 system-ui,sans-serif;background:#fff;color:#14181d}
+iframe{border:0;width:100%;height:100%;display:block}
+.in{max-width:400px;margin:15vh auto 0;padding:24px;text-align:center}
+.in a{display:block;padding:14px;border-radius:10px;background:#f46a4a;color:#fff;font-weight:600;text-decoration:none}
+</style>
+</head>
+<body>
+<script>
+var AUTH='https://script.google.com/macros/s/AKfycbxg1A1R1vC0Wh-L3H2hRLrhGJZzMiXegolcXjSrybAiRIBVS0O6-h-6-qZTJoSxLaNtng/exec?to=site';
+var MAIN='https://script.google.com/macros/s/AKfycbzqPZirfXEmk1D6omfzHYu4L5H3EPbrDFGsFyqCAw999zrHEh20mwv3qf_ivsaLOfrC/exec';
+var OK=/^[\w-]+=*\.[\w-]+=*$/, t='';
+var m=location.hash.match(/^#t=(.+)$/);
+if(m&&OK.test(m[1])){t=m[1];try{localStorage.setItem('oplaty',t)}catch(e){}history.replaceState(null,'',location.pathname)}
+else{try{t=localStorage.getItem('oplaty')||''}catch(e){}}
+if(OK.test(t)){
+  var f=document.createElement('iframe');
+  f.src=MAIN+'?t='+encodeURIComponent(t);f.allow='clipboard-write';f.title='Реестр оплат';
+  document.body.appendChild(f);
+}else{
+  document.body.innerHTML='<div class="in"><h1>Реестр оплат</h1><p>Войдите через свою рабочую почту Google.</p><a href="'+AUTH+'">Войти через Google</a></div>';
+}
+</script>
+</body>
+</html>
