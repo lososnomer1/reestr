@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="referrer" content="no-referrer">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Реестр оплат сети «Лосось»</title>
 <meta name="description" content="Внутренняя страница сети «Лосось» для сотрудников: заявки на оплату счетов поставщиков.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23f46a4a'/><path d='M9 5h14v22l-3.5-2.5L16 27l-3.5-2.5L9 27z' fill='white'/><path d='M12.5 14.5l2.7 2.7 4.8-5.4' fill='none' stroke='%230f3a44' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
@@ -13,24 +13,49 @@ html,body{height:100%;margin:0;overflow:hidden;font:16px/1.5 system-ui,sans-seri
 iframe{border:0;width:100%;height:100%;display:block}
 .in{max-width:400px;margin:15vh auto 0;padding:24px;text-align:center}
 .in a{display:block;padding:14px;border-radius:10px;background:#f46a4a;color:#fff;font-weight:600;text-decoration:none}
-.in .s{font-size:14px;color:#5b6670}
+.in .s{font-size:14px;color:#5b6670}.in .s a{display:inline;padding:0;background:none;color:#0f3a44;font-weight:400;text-decoration:underline}#gb{display:flex;justify-content:center;min-height:44px;margin:20px 0}#er{color:#b3261e}#er:empty{display:none}
 </style>
 </head>
 <body>
 <script>
 var AUTH='https://script.google.com/macros/s/AKfycbxg1A1R1vC0Wh-L3H2hRLrhGJZzMiXegolcXjSrybAiRIBVS0O6-h-6-qZTJoSxLaNtng/exec?to=site';
 var MAIN='https://script.google.com/macros/s/AKfycbzqPZirfXEmk1D6omfzHYu4L5H3EPbrDFGsFyqCAw999zrHEh20mwv3qf_ivsaLOfrC/exec';
+var BUTTON='https://script.google.com/macros/s/AKfycbzrj7Me6wO3bze-_-z001rJnpnM6i_vIPfl6X2-o3GlwU2HjCAdj_2XrpDwxDMgc6gChA/exec', CLIENT='167948354065-asd1dfd05s0j4innit4o78tagc97d6tn.apps.googleusercontent.com';
 var OK=/^[\w-]+=*\.[\w-]+=*$/, t='';
-var m=location.hash.match(/^#t=(.+)$/);
-if(m&&OK.test(m[1])){t=m[1];try{localStorage.setItem('oplaty',t)}catch(e){}history.replaceState(null,'',location.pathname)}
-else{try{t=localStorage.getItem('oplaty')||''}catch(e){}}
-if(OK.test(t)){
+function put(x){t=x;try{localStorage.setItem('oplaty',x)}catch(e){}}
+function open_(){
+  document.body.innerHTML='';
   var f=document.createElement('iframe');
   f.src=MAIN+'?t='+encodeURIComponent(t);f.allow='clipboard-write';f.title='Реестр оплат';
   document.body.appendChild(f);
-}else{
-  document.body.innerHTML='<div class="in"><h1>Реестр оплат сети «Лосось»</h1><p>Внутренняя страница для сотрудников: заявки на оплату счетов поставщиков.</p><a href="'+AUTH+'">Войти</a><p class="s">Вход подтверждает Google на своей странице. Здесь пароль не вводится и не хранится.</p></div>';
 }
+// кнопка Google показывает список почт, поэтому несколько аккаунтов в браузере не мешают
+function login(){
+  document.body.innerHTML='<div class="in"><h1>Реестр оплат сети «Лосось»</h1><p>Внутренняя страница для сотрудников: заявки на оплату счетов поставщиков.</p><div id="gb"></div><p id="er" role="alert"></p><p class="s">Выберите почту, которую вы дали для реестра. Пароль здесь не вводится и не хранится.</p><p class="s">Кнопка не работает? <a href="'+AUTH+'">Войти другим способом</a></p><p class="s"><a href="privacy.html">Какие данные используются</a></p></div>';
+  var g=document.createElement('script');g.src='https://accounts.google.com/gsi/client?hl=ru';g.async=true;
+  g.onerror=function(){say('Кнопка Google не загрузилась. Войдите другим способом.')};
+  g.onload=function(){
+    google.accounts.id.initialize({client_id:CLIENT,callback:done,auto_select:false});
+    google.accounts.id.renderButton(document.getElementById('gb'),{type:'standard',theme:'filled_blue',size:'large',text:'signin_with',width:300,locale:'ru'});
+  };
+  document.head.appendChild(g);
+}
+function say(x){var e=document.getElementById('er');if(e)e.textContent=x}
+function done(c){
+  say('');document.getElementById('gb').style.visibility='hidden';var p=document.querySelector('.in .s');p.textContent='Проверяю вход...';
+  fetch(BUTTON,{method:'POST',body:c.credential,credentials:'omit'}).then(function(r){return r.json()}).then(function(d){
+    if(d.t&&OK.test(d.t)){put(d.t);open_()}else throw new Error(d.err||'')
+  }).catch(function(e){document.getElementById('gb').style.visibility='';p.textContent='Выберите почту, которую вы дали для реестра.';say(/[а-я]/i.test(e.message)?e.message:'Нет связи с Google. Попробуйте еще раз.')});
+}
+function start(){
+  var m=location.hash.match(/^#t=(.+)$/);
+  if(m&&OK.test(m[1])){put(m[1]);history.replaceState(null,'',location.pathname)}
+  else if(location.hash=='#vhod'){t='';try{localStorage.removeItem('oplaty')}catch(e){}history.replaceState(null,'',location.pathname)}
+  else{try{t=localStorage.getItem('oplaty')||''}catch(e){}}
+  if(OK.test(t))open_();else login();
+}
+addEventListener('hashchange',function(){if(location.hash=='#vhod'||/^#t=/.test(location.hash))start()});
+start();
 </script>
 </body>
 </html>
